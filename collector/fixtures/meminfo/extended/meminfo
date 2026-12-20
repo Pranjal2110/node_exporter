@@ -1,0 +1,4 @@
+MemTotal:       8388608 kB
+FileHugePages:     2048 kB
+Hugetlb:             0 kB
+SecPageTables:     128 kB

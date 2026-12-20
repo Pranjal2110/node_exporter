@@ -96,11 +96,17 @@ func (c *meminfoCollector) getMemInfo() (map[string]float64, error) {
 	if meminfo.DirtyBytes != nil {
 		metrics["Dirty_bytes"] = float64(*meminfo.DirtyBytes)
 	}
+	if meminfo.FileHugePagesBytes != nil {
+		metrics["FileHugePages_bytes"] = float64(*meminfo.FileHugePagesBytes)
+	}
 	if meminfo.HardwareCorruptedBytes != nil {
 		metrics["HardwareCorrupted_bytes"] = float64(*meminfo.HardwareCorruptedBytes)
 	}
 	if meminfo.HugepagesizeBytes != nil {
 		metrics["Hugepagesize_bytes"] = float64(*meminfo.HugepagesizeBytes)
+	}
+	if meminfo.HugetlbBytes != nil {
+		metrics["Hugetlb_bytes"] = float64(*meminfo.HugetlbBytes)
 	}
 	if meminfo.InactiveBytes != nil {
 		metrics["Inactive_bytes"] = float64(*meminfo.InactiveBytes)
@@ -143,6 +149,9 @@ func (c *meminfoCollector) getMemInfo() (map[string]float64, error) {
 	}
 	if meminfo.SUnreclaimBytes != nil {
 		metrics["SUnreclaim_bytes"] = float64(*meminfo.SUnreclaimBytes)
+	}
+	if meminfo.SecPageTablesBytes != nil {
+		metrics["SecPageTables_bytes"] = float64(*meminfo.SecPageTablesBytes)
 	}
 	if meminfo.ShmemBytes != nil {
 		metrics["Shmem_bytes"] = float64(*meminfo.ShmemBytes)
