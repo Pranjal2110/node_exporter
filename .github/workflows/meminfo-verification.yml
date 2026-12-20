@@ -1,0 +1,40 @@
+name: Memory metric verification
+on:
+  push:
+    branches: [verify/meminfo-linux]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: 1.27.x
+      - name: Reproduce regression on upstream implementation
+        shell: bash
+        run: |
+          cp collector/meminfo_linux.go /tmp/meminfo-patched.go
+          git show c6e43ff0230c20abfd84f2b5d92adb8eea4b5c88:collector/meminfo_linux.go > collector/meminfo_linux.go
+          set +e
+          go test ./collector -run '^TestMemInfoAdditionalFields$' -count=1 > /tmp/baseline.log 2>&1
+          result=$?
+          set -e
+          cat /tmp/baseline.log
+          cp /tmp/meminfo-patched.go collector/meminfo_linux.go
+          test "$result" -ne 0
+          grep -q 'FileHugePages_bytes: want' /tmp/baseline.log
+          grep -q 'Hugetlb_bytes: want' /tmp/baseline.log
+          grep -q 'SecPageTables_bytes: want' /tmp/baseline.log
+      - name: Patched regression and race test
+        run: go test -race ./collector -run '^TestMemInfo(AdditionalFields)?$' -count=1
+      - name: Full CI checks
+        run: make GO_ONLY=1 SKIP_GOLANGCI_LINT=1
+      - name: Lint
+        run: make lint
+      - name: Verify clean tree
+        run: git diff --exit-code
